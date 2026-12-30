@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Lover Runner 💕</title>
+  <style>
+    :root {
+      --bg-1: #120621;
+      --bg-2: #2b0d3d;
+      --bg-3: #4b154c;
+      --panel: rgba(24, 9, 42, 0.96);
+      --panel-2: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 182, 212, 0.3);
+      --pink: #ff4d8d;
+      --pink-2: #ff85b3;
+      --gold: #ffd166;
+      --text: #fff2f7;
+      --muted: rgba(255, 224, 238, 0.72);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input { user-select: text; }
+
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      width: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(255, 77, 141, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.2), transparent 45%),
+        linear-gradient(165deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 0;
+    }
+
+    body.auth-mode {
+      align-items: center;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+
+    .hidden { display: none !important; }
+
+    .panel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-panel {
+      max-width: 390px;
+      border-radius: 24px;
+      padding: 24px 20px;
+    }
+
+    .game-panel {
+      width: 100%;
+      max-width: none;
+      min-height: 100dvh;
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .brand {
+      margin: 0 0 16px;
+      text-align: center;
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 800;
+      color: #ff85b3;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 182, 212, 0.18);
+      margin-bottom: 16px;
+    }
+
+    button {
+      font-family: inherit;
+      touch-action: manipulation;
+      pointer-events: auto;
+    }
+
+    .tab-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+    }
+    .tab-btn.active { background: #ff4d8d; color: #fff; }
+
+    .field { margin-bottom: 12px; text-align: left; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--pink-2); margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 182, 212, 0.28);
+      background: rgba(10, 4, 20, 0.65);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus { border-color: var(--pink-2); }
+
+    .msg {
+      min-height: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold);
+      text-align: center;
+      margin: 4px 0 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: 0;
+      border-radius: 15px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff4d8d, #e11d48);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      background: var(--panel-2);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px 6px 13px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .chip-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel-2);
+    }
+    .pill-btn.active { background: #ff4d8d; border-color: #ff4d8d; color: #fff; }
+    .pill-btn.gold { background: rgba(255, 209, 102, 0.2); border-color: var(--gold); color: var(--gold); }
+
+    .scroll-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .char-pick {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel-2);
+    }
+    .char-pick.active { border-color: var(--gold); background: rgba(255, 209, 102, 0.18); color: var(--gold); }
+    .char-pick.locked { opacity: 0.65; }
+    .char-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .lvl-pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel-2);
+    }
+    .lvl-pill.locked { opacity: 0.45; cursor: not-allowed; background: rgba(0, 0, 0, 0.35); }
+    .lvl-pill.active { background: var(--gold); color: #220a2c; border-color: var(--gold); }
+
+    .lvl-num {
+      flex: 0 0 auto;
+      width: 66px !important;
+      padding: 7px 8px !important;
+      border-radius: 11px !important;
+      text-align: center;
+      font-size: 13px !important;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 182, 212, 0.16);
+      font-size: clamp(10.5px, 2.5vw, 12.5px);
+      font-weight: 700;
+      text-align: center;
+    }
+    .hud > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .bar-wrap {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff4d8d, #ff99ac, #ffd166);
+    }
+
+    .game-box {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 210px;
+      max-height: 56dvh;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #1b072b;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: rgba(15, 5, 26, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .overlay h2 { margin: 0; color: var(--gold); font-size: clamp(20px, 4.5vw, 28px); font-weight: 800; }
+    .overlay p { margin: 0; font-size: clamp(14px, 3.5vw, 18px); font-weight: 700; color: var(--text); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      border: 1px solid rgba(255, 182, 212, 0.35);
+      border-radius: 18px;
+      padding: clamp(14px, 3.6vw, 20px) 16px;
+      font-size: clamp(14px, 3.8vw, 16px);
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      background: rgba(255, 77, 141, 0.32);
+      touch-action: none;
+    }
+    .ctrl-btn.duck { background: rgba(168, 85, 247, 0.32); }
+    .ctrl-btn.pressed { filter: brightness(1.28); transform: scale(0.98); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 3, 20, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: #1b0a2e;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-head h2 { margin: 0; font-size: 19px; color: var(--gold); }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 10px;
+    }
+    .char-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 182, 212, 0.22);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .char-card.equipped { border-color: var(--gold); background: rgba(255, 209, 102, 0.12); }
+    .char-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      position: relative;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+    .char-swatch::before, .char-swatch::after {
+      content: '';
+      position: absolute;
+      top: 11px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #220b34;
+    }
+    .char-swatch::before { left: 19px; }
+    .char-swatch::after { left: 27px; }
+    .char-name { font-size: 12.5px; font-weight: 700; }
+    .char-price { font-size: 11.5px; color: var(--gold); font-weight: 700; }
+    .char-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: #ff4d8d;
+    }
+    .char-btn.equipped { background: var(--gold); color: #220a2c; }
+    .char-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .confirm-text {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 520px) {
+      .hud { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body class="auth-mode">
+  <main id="authScreen" class="panel auth-panel">
+    <h1 class="brand">Lover Runner 💕</h1>
+
+    <div class="tabs">
+      <button type="button" id="tabLogin" class="tab-btn active">Login</button>
+      <button type="button" id="tabRegister" class="tab-btn">Register</button>
+    </div>
+
+    <form id="authForm" novalidate>
+      <div class="field">
+        <label for="authUser">Username</label>
+        <input type="text" id="authUser" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="authPass">Password</label>
+        <input type="password" id="authPass" autocomplete="current-password">
+      </div>
+      <div id="authMsg" class="msg" role="alert"></div>
+      <button type="submit" id="authSubmitBtn" class="btn-primary">Login</button>
+    </form>
+
+    <button type="button" id="demoBtn" class="btn-secondary">Guest</button>
+  </main>
+
+  <section id="gameScreen" class="panel game-panel hidden">
+    <div class="top-bar">
+      <h1 class="brand" style="margin:0; font-size:clamp(18px, 4.2vw, 24px);">Lover Runner 💕</h1>
+      <div class="user-chip">
+        <strong id="currentUserLabel" style="color:#ffd166;">-</strong>
+        <button type="button" id="logoutBtn" class="chip-btn">Logout</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <button type="button" id="lvlModeBtn" class="pill-btn active">Level</button>
+      <button type="button" id="arcModeBtn" class="pill-btn">Arcade</button>
+      <button type="button" id="shopBtn" class="pill-btn gold">Shop</button>
+      <button type="button" id="resetLocksBtn" class="pill-btn">Reset</button>
+    </div>
+
+    <div id="charBar" class="scroll-bar" aria-label="Characters"></div>
+
+    <div id="levelBar" class="scroll-bar">
+      <button type="button" class="lvl-pill active" data-lvl="1">Lv 1</button>
+      <button type="button" class="lvl-pill locked" data-lvl="10">Lv 10</button>
+      <button type="button" class="lvl-pill locked" data-lvl="25">Lv 25</button>
+      <button type="button" class="lvl-pill locked" data-lvl="50">Lv 50</button>
+      <button type="button" class="lvl-pill locked" data-lvl="75">Lv 75</button>
+      <button type="button" class="lvl-pill locked" data-lvl="100">Lv 100</button>
+      <button type="button" class="lvl-pill locked" data-lvl="101">101+</button>
+      <input type="number" id="lvlInput" class="lvl-num" min="1" max="999" value="1">
+      <button type="button" id="goLvlBtn" class="pill-btn active" style="padding:7px 13px;">Go</button>
+    </div>
+
+    <div class="hud">
+      <div id="leftHud">Lv 1</div>
+      <div id="distHud">0/2600</div>
+      <div id="scoreHud">Score 0</div>
+      <div id="bestHud">Best 0</div>
+      <div id="coinHud" style="color:#ffd166;">🪙 0</div>
+    </div>
+
+    <div id="barWrap" class="bar-wrap"><div id="bar" class="bar"></div></div>
+
+    <div class="game-box">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="startOv" class="overlay">
+        <h2 id="startTitle">Lv 1</h2>
+        <button type="button" id="startBtn" class="btn-primary" style="width:auto; padding:12px 34px;">Start</button>
+      </div>
+
+      <div id="endOv" class="overlay hidden">
+        <h2 id="endTitle">Game Over</h2>
+        <p id="endText"></p>
+        <div class="row" style="margin:0;">
+          <button type="button" id="nextBtn" class="btn-primary hidden" style="width:auto; padding:11px 24px;">Next</button>
+          <button type="button" id="retryBtn" class="btn-secondary" style="width:auto; margin:0; padding:11px 24px;">Retry</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="duckBtn" class="ctrl-btn duck">⬇️ Duck</button>
+      <button type="button" id="jumpBtn" class="ctrl-btn">⬆️ Jump</button>
+    </div>
+  </section>
+
+  <div id="shopModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Characters 🪙 <span id="shopCoins">0</span></h2>
+        <button type="button" id="closeShopBtn" class="chip-btn">✕</button>
+      </div>
+      <div id="shopGrid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <div id="exitArcadeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:360px; text-align:center;">
+      <div class="modal-head" style="justify-content:center;">
+        <h2>Arcade ထွက်မလား?</h2>
+      </div>
+      <p class="confirm-text">လက်ရှိ Arcade score ကို ရပ်ပြီး Level mode သို့ ပြန်သွားပါမည်။</p>
+      <div class="row">
+        <button type="button" id="cancelExitArcadeBtn" class="btn-secondary" style="width:auto; margin:0; padding:10px 22px;">Cancel</button>
+        <button type="button" id="confirmExitArcadeBtn" class="btn-primary" style="width:auto; padding:10px 22px;">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const USERS_KEY = 'loverRunnerUsersV18';
+      const SESSION_KEY = 'loverRunnerSessionV18';
+      const BASE_LEVELS = 100;
+      const MAX_LEVEL = 999;
+      const VIEW_W = 760;
+      const VIEW_H = 320;
+      const GROUND = 266;
+
+      const CHARACTERS = [
+        { id: 'pink', name: 'Pink', price: 0, color: '#ff6b9d', eye: '#220b34' },
+        { id: 'gold', name: 'Gold', price: 120, color: '#ffd166', eye: '#2a1205' },
+        { id: 'mint', name: 'Mint', price: 220, color: '#2ec4b6', eye: '#072623' },
+        { id: 'violet', name: 'Violet', price: 350, color: '#c77dff', eye: '#1e0836' },
+        { id: 'cyan', name: 'Cyan', price: 500, color: '#4cc9f0', eye: '#072438' }
+      ];
+
+      let memUsers = {};
+      let memSession = null;
+      let hasStorage = false;
+
+      try {
+        localStorage.setItem('__lr_t__', '1');
+        localStorage.removeItem('__lr_t__');
+        hasStorage = true;
+      } catch (_) {
+        hasStorage = false;
+      }
+
+      function loadUsers() {
+        if (!hasStorage) return memUsers;
+        try {
+          const raw = localStorage.getItem(USERS_KEY);
+          if (raw) memUsers = JSON.parse(raw) || {};
+        } catch (_) { hasStorage = false; }
+        return memUsers;
+      }
+
+      function saveUsers(users) {
+        memUsers = users;
+        if (!hasStorage) return;
+        try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+        catch (_) { hasStorage = false; }
+      }
+
+      function setSession(u) {
+        memSession = u || null;
+        if (!hasStorage) return;
+        try {
+          if (u) localStorage.setItem(SESSION_KEY, u);
+          else localStorage.removeItem(SESSION_KEY);
+        } catch (_) {}
+      }
+
+      function getSession() {
+        if (!hasStorage) return memSession;
+        try { return localStorage.getItem(SESSION_KEY) || memSession; }
+        catch (_) { return memSession; }
+      }
+
+      function hashPw(pw) {
+        let h = 2166136261;
+        for (let i = 0; i < pw.length; i++) {
+          h ^= pw.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'fnv1a_' + (h >>> 0).toString(16);
+      }
+
+      const authScreen = document.getElementById('authScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const authForm = document.getElementById('authForm');
+      const authUser = document.getElementById('authUser');
+      const authPass = document.getElementById('authPass');
+      const authMsg = document.getElementById('authMsg');
+      const authSubmitBtn = document.getElementById('authSubmitBtn');
+      const currentUserLabel = document.getElementById('currentUserLabel');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const leftHud = document.getElementById('leftHud');
+      const distHud = document.getElementById('distHud');
+      const scoreHud = document.getElementById('scoreHud');
+      const bestHud = document.getElementById('bestHud');
+      const coinHud = document.getElementById('coinHud');
+      const barWrap = document.getElementById('barWrap');
+      const bar = document.getElementById('bar');
+      const lvlInput = document.getElementById('lvlInput');
+      const startOv = document.getElementById('startOv');
+      const endOv = document.getElementById('endOv');
+      const startTitle = document.getElementById('startTitle');
+      const endTitle = document.getElementById('endTitle');
+      const endText = document.getElementById('endText');
+      const nextBtn = document.getElementById('nextBtn');
+      const jumpBtn = document.getElementById('jumpBtn');
+      const duckBtn = document.getElementById('duckBtn');
+      const charBar = document.getElementById('charBar');
+      const shopModal = document.getElementById('shopModal');
+      const shopGrid = document.getElementById('shopGrid');
+      const shopCoins = document.getElementById('shopCoins');
+      const exitArcadeModal = document.getElementById('exitArcadeModal');
+
+      let authMode = 'login';
+      let currentUser = null;
+      let mode = 'level';
+      let unlockedLevel = 1;
+      let level = 1;
+      let lives = 3;
+      let inv = 0;
+      let score = 0;
+      let best = 0;
+      let coins = 0;
+      let ownedChars = ['pink'];
+      let equippedChar = 'pink';
+      let running = false;
+      let wasRunningBeforeModal = false;
+      let dist = 0;
+      let goalX = null;
+      let baseSpeed = 5.2;
+      let speed = 5.2;
+      let frame = 0;
+      let nextSpawnFrame = 60;
+      let ducking = false;
+      let obs = [];
+      let gems = [];
+      let timerId = null;
+      let lastJumpAt = 0;
+
+      const player = { x: 105, y: GROUND, vy: 0, g: 0.72, jumpV: -13.2, jumps: 2, w: 36, h: 36 };
+
+      function getCurrentChar() {
+        return CHARACTERS.find((c) => c.id === equippedChar) || CHARACTERS[0];
+      }
+
+      function setAuthMode(next) {
+        authMode = next === 'register' ? 'register' : 'login';
+        tabLogin.classList.toggle('active', authMode === 'login');
+        tabRegister.classList.toggle('active', authMode === 'register');
+        authSubmitBtn.textContent = authMode === 'login' ? 'Login' : 'Register';
+        authMsg.textContent = '';
+      }
+
+      tabLogin.addEventListener('click', () => setAuthMode('login'));
+      tabRegister.addEventListener('click', () => setAuthMode('register'));
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(canvas.width / VIEW_W, 0, 0, canvas.height / VIEW_H, 0, 0);
+        drawScene();
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+
+      function getLevelConfig(lvl) {
+        const clamped = Math.max(1, Math.min(MAX_LEVEL, Number(lvl) || 1));
+        const isBonus = clamped > BASE_LEVELS;
+        const baseLvl = Math.min(clamped, BASE_LEVELS);
+        const t = (baseLvl - 1) / (BASE_LEVELS - 1);
+        const bonusExtra = isBonus ? Math.min(4.5, (clamped - BASE_LEVELS) * 0.04) : 0;
+        const bonusDist = isBonus ? (clamped - BASE_LEVELS) * 350 : 0;
+
+        return {
+          level: clamped,
+          isBonus,
+          dist: Math.round(2600 + (baseLvl - 1) * 200 + t * t * 6000 + bonusDist),
+          speed: Number((5.2 + t * 6.8 + bonusExtra).toFixed(2)),
+          baseGap: Math.max(34, Math.round(90 - t * 54 - (isBonus ? 6 : 0))),
+          allowDouble: clamped >= 2,
+          allowFlying: clamped >= 3,
+          allowTall: clamped >= 4,
+          allowGate: clamped >= 6,
+          allowPulse: clamped >= 15,
+          allowWave: clamped >= 25,
+          allowDash: clamped >= 35
+        };
+      }
+
+      function persist() {
+        if (!currentUser) return;
+        const users = loadUsers();
+        if (!users[currentUser]) return;
+        users[currentUser].unlockedLevel = unlockedLevel;
+        users[currentUser].best = best;
+        users[currentUser].lastLevel = level;
+        users[currentUser].coins = coins;
+        users[currentUser].ownedChars = ownedChars;
+        users[currentUser].equippedChar = equippedChar;
+        saveUsers(users);
+      }
+
+      function enterGame(username) {
+        const users = loadUsers();
+        const u = users[username];
+        if (!u) return;
+        currentUser = username;
+        setSession(username);
+        unlockedLevel = Math.max(1, Math.min(MAX_LEVEL, Number(u.unlockedLevel || 1)));
+        best = Math.max(0, Number(u.best || 0));
+        coins = Math.max(0, Number(u.coins || 0));
+        ownedChars = Array.isArray(u.ownedChars) && u.ownedChars.length ? u.ownedChars.slice() : ['pink'];
+        equippedChar = CHARACTERS.some((c) => c.id === u.equippedChar) ? u.equippedChar : 'pink';
+        level = Math.max(1, Math.min(unlockedLevel, Number(u.lastLevel || 1)));
+        mode = 'level';
+        currentUserLabel.textContent = username;
+        document.body.classList.remove('auth-mode');
+        authScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+        renderCharBar();
+        selectLevel(level);
+        requestAnimationFrame(resizeCanvas);
+      }
+
+      function submitAuth() {
+        const username = (authUser.value || '').trim().toLowerCase();
+        const pw = authPass.value || '';
+        if (!username) { authMsg.textContent = 'Username'; return; }
+        if (pw.length < 4) { authMsg.textContent = 'Password must be at least 4 characters.'; return; }
+
+        const users = loadUsers();
+        const digest = hashPw(pw);
+        if (authMode === 'register') {
+          if (users[username]) { authMsg.textContent = 'Exists'; return; }
+          users[username] = { pwHash: digest, unlockedLevel: 1, best: 0, lastLevel: 1, coins: 0, ownedChars: ['pink'], equippedChar: 'pink' };
+          saveUsers(users);
+          enterGame(username);
+        } else {
+          if (!users[username]) { authMsg.textContent = 'Not found'; return; }
+          if (users[username].pwHash !== digest) { authMsg.textContent = 'Wrong password'; return; }
+          enterGame(username);
+        }
+      }
+
+      authForm.addEventListener('submit', (e) => { e.preventDefault(); submitAuth(); });
+
+      document.getElementById('demoBtn').addEventListener('click', () => {
+        const users = loadUsers();
+        if (!users.guest) {
+          users.guest = { pwHash: hashPw('1234'), unlockedLevel: 1, best: 0, lastLevel: 1, coins: 0, ownedChars: ['pink'], equippedChar: 'pink' };
+          saveUsers(users);
+        }
+        enterGame('guest');
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        running = false;
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        currentUser = null;
+        setSession(null);
+        authPass.value = '';
+        shopModal.classList.add('hidden');
+        exitArcadeModal.classList.add('hidden');
+        gameScreen.classList.add('hidden');
+        document.body.classList.add('auth-mode');
+        authScreen.classList.remove('hidden');
+      });
+
+      function formatLevelLabel(lvl) {
+        return lvl > BASE_LEVELS ? `B${lvl}` : `Lv ${lvl}`;
+      }
+
+      function getRampSpeed() {
+        const ramp = Math.min(6.5, (frame / 60) * 0.085);
+        return Math.min(18.5, baseSpeed + ramp);
+      }
+
+      function getRampGap() {
+        const cfg = getLevelConfig(level);
+        const shrink = Math.min(48, Math.floor((frame / 60) * 0.85));
+        const base = mode === 'level' ? cfg.baseGap : 84;
+        return Math.max(24, base - shrink);
+      }
+
+      function syncHud() {
+        const cfg = getLevelConfig(level);
+        if (mode === 'level') {
+          leftHud.textContent = `${formatLevelLabel(level)} (${unlockedLevel})`;
+          distHud.textContent = `${Math.min(cfg.dist, Math.floor(dist))}/${cfg.dist}`;
+          barWrap.classList.remove('hidden');
+          document.getElementById('levelBar').classList.remove('hidden');
+        } else {
+          leftHud.textContent = '♥'.repeat(lives) + '♡'.repeat(Math.max(0, 3 - lives));
+          distHud.textContent = `×${speed.toFixed(1)}`;
+          barWrap.classList.add('hidden');
+          document.getElementById('levelBar').classList.add('hidden');
+        }
+        scoreHud.textContent = `Score ${score}`;
+        bestHud.textContent = `Best ${best}`;
+        coinHud.textContent = `🪙 ${coins}`;
+        lvlInput.value = String(level);
+
+        document.querySelectorAll('.lvl-pill[data-lvl]').forEach((p) => {
+          const pillLvl = Number(p.dataset.lvl);
+          const locked = pillLvl > unlockedLevel;
+          const baseText = pillLvl === 101 ? '101+' : `Lv ${pillLvl}`;
+          p.classList.toggle('locked', locked);
+          p.classList.toggle('active', pillLvl === level || (pillLvl === 101 && level > BASE_LEVELS));
+          p.textContent = baseText;
+        });
+      }
+
+      function renderCharBar() {
+        charBar.innerHTML = '';
+        CHARACTERS.forEach((c) => {
+          const owned = ownedChars.includes(c.id);
+          const active = equippedChar === c.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'char-pick' + (active ? ' active' : '') + (!owned ? ' locked' : '');
+
+          const dot = document.createElement('span');
+          dot.className = 'char-dot';
+          dot.style.background = c.color;
+
+          const label = document.createElement('span');
+          label.textContent = owned ? c.name : `${c.name} 🪙${c.price}`;
+
+          btn.append(dot, label);
+          btn.addEventListener('click', () => {
+            if (owned) {
+              equippedChar = c.id;
+              persist();
+              renderCharBar();
+              drawScene();
+            } else {
+              openShop();
+            }
+          });
+          charBar.appendChild(btn);
+        });
+      }
+
+      function renderShop() {
+        shopCoins.textContent = String(coins);
+        shopGrid.innerHTML = '';
+        CHARACTERS.forEach((c) => {
+          const owned = ownedChars.includes(c.id);
+          const equipped = equippedChar === c.id;
+          const card = document.createElement('div');
+          card.className = 'char-card' + (equipped ? ' equipped' : '');
+
+          const swatch = document.createElement('div');
+          swatch.className = 'char-swatch';
+          swatch.style.background = c.color;
+
+          const name = document.createElement('div');
+          name.className = 'char-name';
+          name.textContent = c.name;
+
+          const price = document.createElement('div');
+          price.className = 'char-price';
+          price.textContent = owned ? (equipped ? 'Equipped' : 'Owned') : `🪙 ${c.price}`;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'char-btn' + (equipped ? ' equipped' : '');
+          if (equipped) {
+            btn.textContent = 'Active';
+            btn.disabled = true;
+          } else if (owned) {
+            btn.textContent = 'Equip';
+            btn.addEventListener('click', () => {
+              equippedChar = c.id;
+              persist();
+              renderCharBar();
+              renderShop();
+              drawScene();
+            });
+          } else {
+            btn.textContent = 'Buy';
+            btn.disabled = coins < c.price;
+            btn.addEventListener('click', () => {
+              if (coins < c.price) return;
+              coins -= c.price;
+              ownedChars.push(c.id);
+              equippedChar = c.id;
+              persist();
+              syncHud();
+              renderCharBar();
+              renderShop();
+              drawScene();
+            });
+          }
+
+          card.append(swatch, name, price, btn);
+          shopGrid.appendChild(card);
+        });
+      }
+
+      function pauseLoop() {
+        wasRunningBeforeModal = running;
+        running = false;
+        if (timerId) { clearInterval(timerId); timerId = null; }
+      }
+
+      function openShop() {
+        pauseLoop();
+        renderShop();
+        shopModal.classList.remove('hidden');
+      }
+
+      document.getElementById('shopBtn').addEventListener('click', openShop);
+
+      document.getElementById('closeShopBtn').addEventListener('click', () => {
+        shopModal.classList.add('hidden');
+        if (wasRunningBeforeModal) startGame();
+      });
+
+      shopModal.addEventListener('click', (e) => {
+        if (e.target === shopModal) {
+          shopModal.classList.add('hidden');
+          if (wasRunningBeforeModal) startGame();
+        }
+      });
+
+      function drawRoundRect(x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function drawGoalHouse(hx, groundY) {
+        const w = 78;
+        const bodyH = 54;
+        const left = hx - w / 2;
+        const bodyTop = groundY - bodyH + 4;
+
+        const glow = ctx.createRadialGradient(hx, groundY - 38, 6, hx, groundY - 38, 72);
+        glow.addColorStop(0, 'rgba(255, 209, 102, 0.35)');
+        glow.addColorStop(1, 'rgba(255, 209, 102, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(hx, groundY - 38, 72, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#9d4edd';
+        drawRoundRect(hx + 16, bodyTop - 44, 14, 26, 3);
+        ctx.fill();
+
+        ctx.fillStyle = '#ff4d8d';
+        ctx.beginPath();
+        ctx.moveTo(left - 10, bodyTop + 2);
+        ctx.lineTo(hx, bodyTop - 46);
+        ctx.lineTo(left + w + 10, bodyTop + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fff0f6';
+        drawRoundRect(left, bodyTop, w, bodyH, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#7b2cbf';
+        drawRoundRect(hx - 11, groundY - 30, 22, 34, 4);
+        ctx.fill();
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(hx + 6, groundY - 13, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffd166';
+        drawRoundRect(left + 10, bodyTop + 12, 16, 16, 3);
+        ctx.fill();
+        drawRoundRect(left + w - 26, bodyTop + 12, 16, 16, 3);
+        ctx.fill();
+
+        ctx.fillStyle = '#ff85b3';
+        ctx.beginPath();
+        ctx.arc(hx - 3.5, bodyTop - 56, 4.2, 0, Math.PI * 2);
+        ctx.arc(hx + 3.5, bodyTop - 56, 4.2, 0, Math.PI * 2);
+        ctx.lineTo(hx, bodyTop - 48);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function getObstacleBox(o) {
+        if (o.type === 'gate') {
+          const bottom = GROUND - 26;
+          return { left: o.x - o.w / 2, right: o.x + o.w / 2, top: bottom - o.h, bottom };
+        }
+        if (o.type === 'fly' || o.type === 'wave' || o.type === 'dash') {
+          return { left: o.x - o.w / 2, right: o.x + o.w / 2, top: o.y - o.h / 2, bottom: o.y + o.h / 2 };
+        }
+        return { left: o.x - o.w / 2, right: o.x + o.w / 2, top: GROUND - o.h + 4, bottom: GROUND + 4 };
+      }
+
+      function drawScene() {
+        ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+        const isBonus = level > BASE_LEVELS;
+        const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
+        sky.addColorStop(0, isBonus ? '#260926' : '#1a092e');
+        sky.addColorStop(1, isBonus ? '#591638' : '#3c134a');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, VIEW_W, GROUND + 4);
+
+        ctx.fillStyle = '#2d0d3d';
+        ctx.fillRect(0, GROUND + 4, VIEW_W, VIEW_H - GROUND);
+        ctx.fillStyle = isBonus ? '#ffd166' : '#ff6b9d';
+        ctx.fillRect(0, GROUND + 2, VIEW_W, 3);
+
+        if (goalX !== null) {
+          drawGoalHouse(goalX, GROUND);
+        }
+
+        obs.forEach((o) => {
+          if (o.warn > 0) {
+            ctx.fillStyle = '#ffd166';
+            ctx.font = 'bold 20px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('!', VIEW_W - 24, o.y + 7);
+            return;
+          }
+          const b = getObstacleBox(o);
+          ctx.fillStyle = o.color;
+          drawRoundRect(b.left, b.top, b.right - b.left, b.bottom - b.top, 6);
+          ctx.fill();
+        });
+
+        gems.forEach((g) => {
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.arc(g.x, g.y, 9, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        if (inv > 0 && frame % 8 < 4) return;
+        const ch = getCurrentChar();
+        const isDuck = ducking && player.y >= GROUND;
+        const h = isDuck ? 22 : player.h;
+        const px = player.x - player.w / 2;
+        const py = player.y - h + 4;
+        ctx.fillStyle = ch.color;
+        drawRoundRect(px, py, player.w, h, 9);
+        ctx.fill();
+        ctx.fillStyle = ch.eye;
+        ctx.beginPath();
+        ctx.arc(px + 21, py + Math.min(11, h - 10), 2.5, 0, Math.PI * 2);
+        ctx.arc(px + 29, py + Math.min(11, h - 10), 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function spawnObstacle() {
+        const rampFactor = Math.min(1, frame / 3600);
+        const cfg = mode === 'level' ? getLevelConfig(level) : {
+          allowDouble: frame > 120, allowFlying: frame > 240, allowTall: frame > 360,
+          allowGate: frame > 520, allowPulse: frame > 750, allowWave: frame > 1050, allowDash: frame > 1400
+        };
+        const pool = ['ground'];
+        if (cfg.allowDouble) pool.push('double');
+        if (cfg.allowFlying) pool.push('fly');
+        if (cfg.allowTall) pool.push('tall');
+        if (cfg.allowGate) pool.push('gate', 'gate');
+        if (cfg.allowPulse) pool.push('pulse');
+        if (cfg.allowWave) pool.push('wave');
+        if (cfg.allowDash) pool.push('dash');
+
+        const type = pool[Math.floor(Math.random() * pool.length)];
+        const sx = VIEW_W + 30;
+        const count = (frame > 1800 && Math.random() < 0.25 + rampFactor * 0.25) ? 2 : 1;
+
+        for (let k = 0; k < count; k++) {
+          const offset = k * (68 + Math.max(0, 38 - rampFactor * 25));
+          if (type === 'double') {
+            obs.push({ x: sx + offset, y: GROUND, w: 22, h: 34, type: 'ground', color: '#ff4d6d' });
+            obs.push({ x: sx + offset + 28, y: GROUND, w: 22, h: 34, type: 'ground', color: '#ff4d6d' });
+          } else if (type === 'tall') {
+            obs.push({ x: sx + offset, y: GROUND, w: 26, h: 62, type: 'ground', color: '#ff2a55' });
+          } else if (type === 'gate') {
+            obs.push({ x: sx + offset, y: GROUND - 56, w: 46, h: 58, type: 'gate', color: '#2ec4b6' });
+          } else if (type === 'fly') {
+            obs.push({ x: sx + offset, y: Math.random() > 0.5 ? GROUND - 72 : GROUND - 46, w: 38, h: 24, type: 'fly', color: '#c77dff' });
+          } else if (type === 'pulse') {
+            obs.push({ x: sx + offset, y: GROUND, w: 26, h: 36, baseH: 36, type: 'pulse', phase: Math.random() * 6.28, color: '#ff9f1c' });
+          } else if (type === 'wave') {
+            obs.push({ x: sx + offset, y: GROUND - 60, baseY: GROUND - 60, w: 28, h: 28, type: 'wave', phase: Math.random() * 6.28, color: '#4cc9f0' });
+          } else if (type === 'dash') {
+            obs.push({ x: VIEW_W + 45 + k * 75, y: GROUND - 22, w: 42, h: 24, type: 'dash', warn: 34, color: '#ffbe0b' });
+          } else {
+            obs.push({ x: sx + offset, y: GROUND, w: 26, h: 38, type: 'ground', color: '#ff4d6d' });
+          }
+        }
+      }
+
+      function hit(o) {
+        if (o.warn > 0) return false;
+        const h = ducking && player.y >= GROUND ? 22 : player.h;
+        const b = getObstacleBox(o);
+        return (
+          player.x + player.w / 2 - 4 > b.left + 2 &&
+          player.x - player.w / 2 + 4 < b.right - 2 &&
+          player.y + 2 > b.top + 2 &&
+          player.y - h + 6 < b.bottom - 2
+        );
+      }
+
+      function step() {
+        if (!running) return;
+        frame++;
+        if (inv > 0) inv--;
+        speed = getRampSpeed();
+
+        player.vy += player.g;
+        player.y += player.vy;
+        if (player.y >= GROUND) { player.y = GROUND; player.vy = 0; player.jumps = 2; }
+
+        if (mode === 'level') {
+          dist += speed;
+          const cfg = getLevelConfig(level);
+          bar.style.width = Math.min(100, (dist / cfg.dist) * 100) + '%';
+          if (dist >= cfg.dist && goalX === null) goalX = VIEW_W + 65;
+          if (goalX !== null) {
+            goalX -= speed;
+            if (goalX <= player.x + 14) {
+              const bonus = level * 25;
+              score += bonus;
+              coins += Math.max(10, Math.floor(level * 2));
+              finish(true);
+              return;
+            }
+          }
+        } else if (frame % 20 === 0) {
+          score += 1;
+        }
+
+        if (goalX === null && frame >= nextSpawnFrame) {
+          spawnObstacle();
+          nextSpawnFrame = frame + getRampGap();
+        }
+        if (goalX === null && frame % 72 === 0) gems.push({ x: VIEW_W + 25, y: GROUND - (Math.random() > 0.5 ? 96 : 36) });
+
+        for (let i = obs.length - 1; i >= 0; i--) {
+          const o = obs[i];
+          if (o.warn > 0) { o.warn--; continue; }
+          const mult = o.type === 'dash' ? 1.55 : 1;
+          o.x -= speed * mult;
+          if (o.type === 'pulse') o.h = o.baseH + Math.sin(frame * 0.14 + o.phase) * 18;
+          else if (o.type === 'wave') o.y = o.baseY + Math.sin(frame * 0.11 + o.phase) * 28;
+          if (inv === 0 && hit(o)) {
+            if (mode === 'arcade' && lives > 1) { lives--; inv = 60; obs.splice(i, 1); }
+            else { lives = 0; finish(false); return; }
+          } else if (o.x < -90) obs.splice(i, 1);
+        }
+
+        for (let i = gems.length - 1; i >= 0; i--) {
+          const g = gems[i];
+          g.x -= speed;
+          if (Math.hypot(g.x - player.x, g.y - (player.y - 16)) < 28) {
+            score += 10;
+            coins += 5;
+            gems.splice(i, 1);
+          } else if (g.x < -30) {
+            gems.splice(i, 1);
+          }
+        }
+
+        syncHud();
+        drawScene();
+      }
+
+      function finish(win) {
+        running = false;
+        ducking = false;
+        duckBtn.classList.remove('pressed');
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        if (score > best) best = score;
+        nextBtn.classList.add('hidden');
+        if (mode === 'level' && win) {
+          const nextLvl = Math.min(MAX_LEVEL, level + 1);
+          if (unlockedLevel < nextLvl) unlockedLevel = nextLvl;
+          endTitle.textContent = `${formatLevelLabel(level)} Clear`;
+          endText.textContent = `${score}`;
+          nextBtn.classList.remove('hidden');
+        } else {
+          endTitle.textContent = 'Game Over';
+          endText.textContent = `${score}`;
+        }
+        persist();
+        syncHud();
+        drawScene();
+        endOv.classList.remove('hidden');
+      }
+
+      function prepareArcade() {
+        mode = 'arcade';
+        document.getElementById('arcModeBtn').classList.add('active');
+        document.getElementById('lvlModeBtn').classList.remove('active');
+        running = false;
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        score = 0; lives = 3; baseSpeed = 5.2; speed = 5.2; frame = 0; nextSpawnFrame = 55;
+        obs = []; gems = []; goalX = null; inv = 0; ducking = false;
+        player.y = GROUND; player.vy = 0; player.jumps = 2;
+        startTitle.textContent = 'Arcade Mode';
+        endOv.classList.add('hidden');
+        startOv.classList.remove('hidden');
+        syncHud();
+        drawScene();
+      }
+
+      function switchToLevelMode() {
+        mode = 'level';
+        document.getElementById('lvlModeBtn').classList.add('active');
+        document.getElementById('arcModeBtn').classList.remove('active');
+        running = false;
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        selectLevel(level);
+      }
+
+      function selectLevel(nextLvl) {
+        const clamped = Math.max(1, Math.min(MAX_LEVEL, Number(nextLvl) || 1));
+        if (clamped > unlockedLevel) return;
+        level = clamped;
+        const cfg = getLevelConfig(level);
+        dist = 0; goalX = null; baseSpeed = cfg.speed; speed = cfg.speed;
+        frame = 0; nextSpawnFrame = 55; score = 0; lives = 3; inv = 0;
+        ducking = false; obs = []; gems = [];
+        player.y = GROUND; player.vy = 0; player.jumps = 2;
+        bar.style.width = '0%';
+        startTitle.textContent = formatLevelLabel(level);
+        endOv.classList.add('hidden');
+        startOv.classList.remove('hidden');
+        persist();
+        syncHud();
+        drawScene();
+      }
+
+      function startGame() {
+        if (timerId) clearInterval(timerId);
+        running = true;
+        startOv.classList.add('hidden');
+        endOv.classList.add('hidden');
+        resizeCanvas();
+        timerId = setInterval(step, 1000 / 60);
+      }
+
+      function jump() {
+        if (!running) return;
+        if (player.jumps > 0) { player.vy = player.jumpV; player.jumps--; }
+      }
+
+      function triggerJump() {
+        const now = Date.now();
+        if (now - lastJumpAt < 110) return;
+        lastJumpAt = now;
+        jump();
+      }
+
+      document.getElementById('startBtn').addEventListener('click', startGame);
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        if (mode === 'level') selectLevel(level);
+        else prepareArcade();
+      });
+      nextBtn.addEventListener('click', () => selectLevel(Math.min(MAX_LEVEL, level + 1)));
+
+      document.getElementById('lvlModeBtn').addEventListener('click', () => {
+        if (mode === 'level') return;
+        if (running || frame > 0) {
+          pauseLoop();
+          exitArcadeModal.classList.remove('hidden');
+        } else {
+          switchToLevelMode();
+        }
+      });
+
+      document.getElementById('cancelExitArcadeBtn').addEventListener('click', () => {
+        exitArcadeModal.classList.add('hidden');
+        if (wasRunningBeforeModal) startGame();
+      });
+
+      document.getElementById('confirmExitArcadeBtn').addEventListener('click', () => {
+        exitArcadeModal.classList.add('hidden');
+        if (score > best) { best = score; persist(); }
+        switchToLevelMode();
+      });
+
+      exitArcadeModal.addEventListener('click', (e) => {
+        if (e.target === exitArcadeModal) {
+          exitArcadeModal.classList.add('hidden');
+          if (wasRunningBeforeModal) startGame();
+        }
+      });
+
+      document.getElementById('arcModeBtn').addEventListener('click', () => {
+        if (mode === 'arcade') return;
+        prepareArcade();
+      });
+
+      document.getElementById('resetLocksBtn').addEventListener('click', () => {
+        unlockedLevel = 1; level = 1; persist();
+        running = false; if (timerId) clearInterval(timerId);
+        switchToLevelMode();
+      });
+
+      document.querySelectorAll('.lvl-pill[data-lvl]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const target = Number(b.dataset.lvl);
+          if (target > unlockedLevel) return;
+          running = false; if (timerId) clearInterval(timerId);
+          selectLevel(target);
+        });
+      });
+
+      document.getElementById('goLvlBtn').addEventListener('click', () => {
+        running = false; if (timerId) clearInterval(timerId);
+        selectLevel(Number(lvlInput.value));
+      });
+
+      const releaseDuck = () => { ducking = false; duckBtn.classList.remove('pressed'); };
+
+      jumpBtn.addEventListener('pointerdown', (e) => {
+        try { jumpBtn.setPointerCapture(e.pointerId); } catch (_) {}
+        jumpBtn.classList.add('pressed');
+        triggerJump();
+      });
+      const releaseJump = () => jumpBtn.classList.remove('pressed');
+      jumpBtn.addEventListener('pointerup', releaseJump);
+      jumpBtn.addEventListener('pointercancel', releaseJump);
+
+      duckBtn.addEventListener('pointerdown', (e) => {
+        try { duckBtn.setPointerCapture(e.pointerId); } catch (_) {}
+        ducking = true;
+        duckBtn.classList.add('pressed');
+      });
+      duckBtn.addEventListener('pointerup', releaseDuck);
+      duckBtn.addEventListener('pointercancel', releaseDuck);
+      window.addEventListener('blur', () => { releaseDuck(); releaseJump(); });
+
+      canvas.addEventListener('pointerdown', () => triggerJump());
+
+      window.addEventListener('keydown', (e) => {
+        if (gameScreen.classList.contains('hidden')) return;
+        if (!shopModal.classList.contains('hidden')) {
+          if (e.code === 'Escape') {
+            shopModal.classList.add('hidden');
+            if (wasRunningBeforeModal) startGame();
+          }
+          return;
+        }
+        if (!exitArcadeModal.classList.contains('hidden')) {
+          if (e.code === 'Escape') {
+            exitArcadeModal.classList.add('hidden');
+            if (wasRunningBeforeModal) startGame();
+          }
+          return;
+        }
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          if (!running && !startOv.classList.contains('hidden')) startGame();
+          else if (!e.repeat) triggerJump();
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          e.preventDefault();
+          ducking = true;
+          duckBtn.classList.add('pressed');
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') releaseDuck();
+      });
+
+      const saved = getSession();
+      if (saved && loadUsers()[saved]) enterGame(saved);
+    })();
+  </script>
+</body>
+</html>
